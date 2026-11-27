@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{% if room %}Editar{% else %}Nueva{% endif %} Habitación - Sistema de Reservas{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h2><i class="fas fa-bed"></i> {% if room %}Editar Habitación #{{ room.numero }}{% else %}Nueva Habitación{% endif %}</h2>
+    <a href="{{ url_for('rooms_list') }}" class="btn btn-outline">
+        <i class="fas fa-arrow-left"></i> Volver
+    </a>
+</div>
+
+<div class="form-container">
+    <form method="POST" action="{% if room %}{{ url_for('room_edit', room_id=room.id) }}{% else %}{{ url_for('room_create') }}{% endif %}">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Número de Habitación</label>
+                <input type="number" name="numero" required value="{{ room.numero if room else '' }}">
+            </div>
+            <div class="form-group">
+                <label>Tipo</label>
+                <select name="tipo" required>
+                    <option value="simple" {% if room and room.tipo == 'simple' %}selected{% endif %}>Simple</option>
+                    <option value="doble" {% if room and room.tipo == 'doble' %}selected{% endif %}>Doble</option>
+                    <option value="suite" {% if room and room.tipo == 'suite' %}selected{% endif %}>Suite</option>
+                    <option value="deluxe" {% if room and room.tipo == 'deluxe' %}selected{% endif %}>Deluxe</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Capacidad (personas)</label>
+                <input type="number" name="capacidad" min="1" required value="{{ room.capacidad if room else '' }}">
+            </div>
+            <div class="form-group">
+                <label>Precio por Noche</label>
+                <input type="number" name="precio_noche" step="0.01" min="0" required value="{{ room.precio_noche if room else '' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Estado</label>
+                <select name="estado" required>
+                    <option value="disponible" {% if room and room.estado == 'disponible' %}selected{% endif %}>Disponible</option>
+                    <option value="ocupada" {% if room and room.estado == 'ocupada' %}selected{% endif %}>Ocupada</option>
+                    <option value="mantenimiento" {% if room and room.estado == 'mantenimiento' %}selected{% endif %}>Mantenimiento</option>
+                    <option value="sucia" {% if room and room.estado == 'sucia' %}selected{% endif %}>Sucia</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Piso</label>
+                <input type="number" name="piso" min="1" value="{{ room.piso if room else '' }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Descripción</label>
+            <textarea name="descripcion" rows="3">{{ room.descripcion if room else '' }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('rooms_list') }}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> {% if room %}Actualizar{% else %}Crear Habitación{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

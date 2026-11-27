@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Huéspedes - Sistema de Reservas Hoteleras{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h2><i class="fas fa-users"></i> Gestión de Huéspedes</h2>
+    <a href="{{ url_for('guest_create') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nuevo Huésped
+    </a>
+</div>
+
+{% if guests %}
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Teléfono</th>
+                <th>Documento</th>
+                <th>Ciudad</th>
+                <th>Fecha Registro</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for g in guests %}
+            <tr>
+                <td><strong>{{ g.nombre }} {{ g.apellido }}</strong></td>
+                <td>{{ g.email }}</td>
+                <td>{{ g.telefono }}</td>
+                <td>{{ g.documento }}</td>
+                <td>{{ g.ciudad or '-' }}</td>
+                <td>{{ g.created_at[:10] if g.created_at else '-' }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('guest_edit', guest_id=g.id) }}" class="btn btn-sm btn-outline">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form action="{{ url_for('guest_delete', guest_id=g.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar este huésped?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-users"></i>
+    <p>No hay huéspedes registrados</p>
+    <a href="{{ url_for('guest_create') }}" class="btn btn-primary">Registrar primer huésped</a>
+</div>
+{% endif %}
+{% endblock %}

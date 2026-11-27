@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Pagos - Sistema de Reservas Hoteleras{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h2><i class="fas fa-credit-card"></i> Gestión de Pagos</h2>
+    <a href="{{ url_for('payment_create') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nuevo Pago
+    </a>
+</div>
+
+{% if payments %}
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Reserva</th>
+                <th>Huésped</th>
+                <th>Monto</th>
+                <th>Método</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+                <th>Referencia</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in payments %}
+            <tr>
+                <td>#{{ p.id }}</td>
+                <td>#{{ p.reserva_id }}</td>
+                <td>{{ p.huesped_nombre }} {{ p.huesped_apellido }}</td>
+                <td>${{ "%.2f"|format(p.monto) }}</td>
+                <td>{{ p.metodo_pago }}</td>
+                <td>
+                    <span class="badge badge-{{ p.estado }}">
+                        {{ p.estado.replace('_', ' ') }}
+                    </span>
+                </td>
+                <td>{{ p.fecha_pago[:10] if p.fecha_pago else '-' }}</td>
+                <td>{{ p.referencia or '-' }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('payment_edit', payment_id=p.id) }}" class="btn btn-sm btn-outline">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form action="{{ url_for('payment_delete', payment_id=p.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar este pago?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-credit-card"></i>
+    <p>No hay pagos registrados</p>
+    <a href="{{ url_for('payment_create') }}" class="btn btn-primary">Registrar primer pago</a>
+</div>
+{% endif %}
+{% endblock %}

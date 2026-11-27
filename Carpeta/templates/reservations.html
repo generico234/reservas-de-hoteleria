@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Reservas - Sistema de Reservas Hoteleras{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h2><i class="fas fa-calendar-alt"></i> Gestión de Reservas</h2>
+    <a href="{{ url_for('reservation_create') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nueva Reserva
+    </a>
+</div>
+
+{% if reservations %}
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Huésped</th>
+                <th>Habitación</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Estado</th>
+                <th>Total</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reservations %}
+            <tr>
+                <td>#{{ r.id }}</td>
+                <td>{{ r.huesped_nombre }} {{ r.huesped_apellido }}</td>
+                <td>{{ r.habitacion_numero }}</td>
+                <td>{{ r.fecha_entrada }}</td>
+                <td>{{ r.fecha_salida }}</td>
+                <td>
+                    <span class="badge badge-{{ r.estado }}">
+                        {{ r.estado.replace('_', ' ') }}
+                    </span>
+                </td>
+                <td>${{ "%.2f"|format(r.precio_total) }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('reservation_edit', reservation_id=r.id) }}" class="btn btn-sm btn-outline">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    {% if r.estado == RESERVATION_STATUS_CONFIRMED %}
+                    <form action="{{ url_for('reservation_checkin', reservation_id=r.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('¿Confirmar check-in?')">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </button>
+                    </form>
+                    {% elif r.estado == RESERVATION_STATUS_CHECKED_IN %}
+                    <form action="{{ url_for('reservation_checkout', reservation_id=r.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-info" onclick="return confirm('¿Confirmar check-out?')">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% if r.estado not in [RESERVATION_STATUS_CHECKED_OUT, RESERVATION_STATUS_CANCELLED] %}
+                    <form action="{{ url_for('reservation_cancel', reservation_id=r.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-warning" onclick="return confirm('¿Cancelar esta reserva?')">
+                            <i class="fas fa-ban"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                    <form action="{{ url_for('reservation_delete', reservation_id=r.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar esta reserva?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-calendar-alt"></i>
+    <p>No hay reservas registradas</p>
+    <a href="{{ url_for('reservation_create') }}" class="btn btn-primary">Crear primera reserva</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{% if payment %}Editar{% else %}Nuevo{% endif %} Pago - Sistema de Reservas{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h2><i class="fas fa-credit-card"></i> {% if payment %}Editar Pago #{{ payment.id }}{% else %}Nuevo Pago{% endif %}</h2>
+    <a href="{{ url_for('payments_list') }}" class="btn btn-outline">
+        <i class="fas fa-arrow-left"></i> Volver
+    </a>
+</div>
+
+<div class="form-container">
+    <form method="POST" action="{% if payment %}{{ url_for('payment_edit', payment_id=payment.id) }}{% else %}{{ url_for('payment_create') }}{% endif %}">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Reserva</label>
+                <select name="reserva_id" required>
+                    <option value="">Seleccionar reserva...</option>
+                    {% for r in reservations %}
+                    <option value="{{ r.id }}" {% if payment and payment.reserva_id == r.id %}selected{% endif %}>
+                        Reserva #{{ r.id }} - {{ r.huesped_nombre }} {{ r.huesped_apellido }} - Hab. {{ r.habitacion_numero }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Monto</label>
+                <input type="number" name="monto" step="0.01" min="0" required value="{{ payment.monto if payment else '' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Método de Pago</label>
+                <select name="metodo_pago" required>
+                    <option value="efectivo" {% if payment and payment.metodo_pago == 'efectivo' %}selected{% endif %}>Efectivo</option>
+                    <option value="tarjeta" {% if payment and payment.metodo_pago == 'tarjeta' %}selected{% endif %}>Tarjeta</option>
+                    <option value="transferencia" {% if payment and payment.metodo_pago == 'transferencia' %}selected{% endif %}>Transferencia</option>
+                    <option value="online" {% if payment and payment.metodo_pago == 'online' %}selected{% endif %}>Online</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Estado</label>
+                <select name="estado" required>
+                    <option value="pendiente" {% if payment and payment.estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                    <option value="completado" {% if payment and payment.estado == 'completado' %}selected{% endif %}>Completado</option>
+                    <option value="reembolsado" {% if payment and payment.estado == 'reembolsado' %}selected{% endif %}>Reembolsado</option>
+                    <option value="fallido" {% if payment and payment.estado == 'fallido' %}selected{% endif %}>Fallido</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Referencia</label>
+                <input type="text" name="referencia" value="{{ payment.referencia if payment else '' }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Notas</label>
+            <textarea name="notas" rows="3">{{ payment.notas if payment else '' }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('payments_list') }}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> {% if payment %}Actualizar{% else %}Registrar Pago{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

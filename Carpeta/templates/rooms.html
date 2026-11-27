@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Habitaciones - Sistema de Reservas Hoteleras{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h2><i class="fas fa-bed"></i> Gestión de Habitaciones</h2>
+    <a href="{{ url_for('room_create') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nueva Habitación
+    </a>
+</div>
+
+{% if rooms %}
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Tipo</th>
+                <th>Capacidad</th>
+                <th>Precio/Noche</th>
+                <th>Piso</th>
+                <th>Estado</th>
+                <th>Descripción</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for room in rooms %}
+            <tr>
+                <td><strong>{{ room.numero }}</strong></td>
+                <td>{{ room.tipo }}</td>
+                <td>{{ room.capacidad }}</td>
+                <td>${{ "%.2f"|format(room.precio_noche) }}</td>
+                <td>{{ room.piso or '-' }}</td>
+                <td>
+                    <span class="badge badge-{{ room.estado }}">
+                        {{ room.estado }}
+                    </span>
+                </td>
+                <td>{{ room.descripcion or '-' }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('room_edit', room_id=room.id) }}" class="btn btn-sm btn-outline">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form action="{{ url_for('room_delete', room_id=room.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar esta habitación?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                    <div style="display: flex; gap: 0.25rem;">
+                        {% set statuses = {
+                            'disponible': 'disponible',
+                            'ocupada': 'ocupada',
+                            'mantenimiento': 'mantenimiento',
+                            'sucia': 'sucia'
+                        } %}
+                        {% for key, val in statuses.items() %}
+                            <button class="status-btn status-{{ val }} btn-sm" data-room-id="{{ room.id }}" data-status="{{ val }}" title="{{ val }}">
+                                {{ val[:3].upper() }}
+                            </button>
+                        {% endfor %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-bed"></i>
+    <p>No hay habitaciones registradas</p>
+    <a href="{{ url_for('room_create') }}" class="btn btn-primary">Crear primera habitación</a>
+</div>
+{% endif %}
+{% endblock %}

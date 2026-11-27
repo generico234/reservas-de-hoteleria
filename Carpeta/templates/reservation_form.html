@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{% if reservation %}Editar{% else %}Nueva{% endif %} Reserva - Sistema de Reservas{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h2><i class="fas fa-calendar-alt"></i> {% if reservation %}Editar Reserva #{{ reservation.id }}{% else %}Nueva Reserva{% endif %}</h2>
+    <a href="{{ url_for('reservations_list') }}" class="btn btn-outline">
+        <i class="fas fa-arrow-left"></i> Volver
+    </a>
+</div>
+
+<div class="form-container">
+    <form method="POST" action="{% if reservation %}{{ url_for('reservation_edit', reservation_id=reservation.id) }}{% else %}{{ url_for('reservation_create') }}{% endif %}">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Huésped</label>
+                <select name="huesped_id" required>
+                    <option value="">Seleccionar huésped...</option>
+                    {% for g in guests %}
+                    <option value="{{ g.id }}" {% if reservation and reservation.huesped_id == g.id %}selected{% endif %}>
+                        {{ g.nombre }} {{ g.apellido }} ({{ g.email }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Habitación</label>
+                <select name="habitacion_id" required>
+                    <option value="">Seleccionar habitación...</option>
+                    {% for room in rooms %}
+                    <option value="{{ room.id }}" {% if reservation and reservation.habitacion_id == room.id %}selected{% endif %}>
+                        {{ room.numero }} - {{ room.tipo }} (${{ "%.2f"|format(room.precio_noche) }}/noche)
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Fecha de Entrada</label>
+                <input type="date" name="fecha_entrada" required value="{{ reservation.fecha_entrada if reservation else '' }}">
+            </div>
+            <div class="form-group">
+                <label>Fecha de Salida</label>
+                <input type="date" name="fecha_salida" required value="{{ reservation.fecha_salida if reservation else '' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Precio Total</label>
+                <input type="number" name="precio_total" step="0.01" min="0" required value="{{ reservation.precio_total if reservation else '' }}">
+            </div>
+            <div class="form-group">
+                <label>Estado</label>
+                <select name="estado" required>
+                    <option value="pendiente" {% if reservation and reservation.estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                    <option value="confirmada" {% if reservation and reservation.estado == 'confirmada' %}selected{% endif %}>Confirmada</option>
+                    <option value="check_in" {% if reservation and reservation.estado == 'check_in' %}selected{% endif %}>Check-in</option>
+                    <option value="check_out" {% if reservation and reservation.estado == 'check_out' %}selected{% endif %}>Check-out</option>
+                    <option value="cancelada" {% if reservation and reservation.estado == 'cancelada' %}selected{% endif %}>Cancelada</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Notas</label>
+            <textarea name="notas" rows="3">{{ reservation.notas if reservation else '' }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('reservations_list') }}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> {% if reservation %}Actualizar{% else %}Crear Reserva{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
